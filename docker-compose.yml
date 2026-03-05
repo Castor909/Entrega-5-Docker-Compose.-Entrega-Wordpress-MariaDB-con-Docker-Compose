@@ -1,0 +1,40 @@
+# Services definition
+services:
+  # MariaDB database service
+  db:
+    # MariaDB image version 10.11.2
+    image: mariadb:10.11.2
+    # Volume mapping for database persistence
+    volumes:
+      - db_data:/var/lib/mysql
+    # Service restart policy
+    restart: always
+    # Environment variables for MariaDB configuration
+    environment:
+      MARIADB_ROOT_PASSWORD: somewordpress
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: wordpress
+
+  # WordPress service
+  wordpress:
+    # Dependency: WordPress must start after the database service
+    depends_on:
+      - db
+    # WordPress image using the latest version
+    image: wordpress:latest
+    # Port mapping: container port 80 to host port 8000
+    ports:
+      - "8000:80"
+    # Service restart policy
+    restart: always
+    # Environment variables for WordPress database connection
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+      WORDPRESS_DB_NAME: wordpress
+
+# Named volumes definition
+volumes:
+  db_data:
